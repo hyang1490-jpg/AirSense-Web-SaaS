@@ -6,28 +6,30 @@
 -- 启用 pgvector 扩展
 CREATE EXTENSION IF NOT EXISTS vector;
 
+-- ⚠ 重跑此脚本时：先删除旧表（无数据时安全），再以正确维度重建
+-- 如果表中已有数据，请改用 ALTER TABLE public.documents ALTER COLUMN embedding TYPE vector(3072);
+DROP TABLE IF EXISTS public.documents CASCADE;
+
 -- ============================================================
 -- documents 表 — 向量知识库主表
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.documents (
   id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   content     TEXT        NOT NULL,
-  -- Gemini text-embedding-004 输出 768 维向量
-  embedding   vector(768),
+  -- Gemini gemini-embedding-001 输出 3072 维向量
+  embedding   vector(3072),
   -- 灵活元数据：来源类别、标题、语言、适用模式等
   metadata    JSONB       NOT NULL DEFAULT '{}',
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 COMMENT ON TABLE  public.documents              IS 'RAG 向量知识库，存储心理学/职场知识片段';
-COMMENT ON COLUMN public.documents.embedding    IS 'Gemini text-embedding-004 生成的 768 维向量';
+COMMENT ON COLUMN public.documents.embedding    IS 'Gemini gemini-embedding-001 生成的 3072 维向量';
 COMMENT ON COLUMN public.documents.metadata     IS '{"source":"book","title":"...","lang":"zh","mode":"harmony|awakening|both"}';
 
--- IVFFlat 近似最近邻索引（余弦距离）
--- lists = 100 适合 10k 以内文档量；超过 1M 行建议改用 HNSW
-CREATE INDEX IF NOT EXISTS idx_documents_embedding
-  ON public.documents USING ivfflat (embedding vector_cosine_ops)
-  WITH (lists = 100);
+-- NOTE: embedding 向量索引（IVFFlat/HNSW）在 Supabase 免费版中限制 ≤2000 维，
+-- 3072 维无法建索引。20 条文档量级下全表扫描性能完全可接受，无需索引。
+-- 数据量超过 10k 行时可升级 Supabase 计划后再添加 HNSW 索引。
 
 -- 加速按元数据字段过滤
 CREATE INDEX IF NOT EXISTS idx_documents_metadata
@@ -53,7 +55,7 @@ CREATE POLICY "documents_select_authenticated" ON public.documents
 -- 返回：id / content / metadata / similarity（降序）
 -- ============================================================
 CREATE OR REPLACE FUNCTION public.match_documents(
-  query_embedding  vector(768),
+  query_embedding  vector(3072),
   match_threshold  FLOAT   DEFAULT 0.70,
   match_count      INT     DEFAULT 3
 )

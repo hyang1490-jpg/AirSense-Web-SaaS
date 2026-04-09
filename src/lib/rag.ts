@@ -18,8 +18,8 @@ import { createClient } from "@/lib/supabase/server";
 // 常量
 // ============================================================
 
-/** Gemini 嵌入模型（768 维，与 documents 表 vector(768) 对齐） */
-const EMBEDDING_MODEL = "text-embedding-004";
+/** Gemini 嵌入模型（3072 维，与 documents 表 vector(3072) 对齐） */
+const EMBEDDING_MODEL = "gemini-embedding-001";
 
 /** 默认相似度阈值（余弦相似度，0~1）*/
 const DEFAULT_MATCH_THRESHOLD = 0.70;

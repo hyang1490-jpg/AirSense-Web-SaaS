@@ -5,6 +5,7 @@ import {
   AWAKENING_SYSTEM_PROMPT,
   buildUserPrompt,
 } from "@/lib/prompts";
+import { retrieveRelevantDocs, buildRagContext } from "@/lib/rag";
 import { createClient } from "@/lib/supabase/server";
 
 // NOTE: 强制动态路由，禁止构建时预渲染
@@ -56,8 +57,19 @@ export async function POST(request: Request) {
     }
 
     // 根据模式选择系统 Prompt
-    const systemPrompt =
+    const baseSystemPrompt =
       mode === "harmony" ? HARMONY_SYSTEM_PROMPT : AWAKENING_SYSTEM_PROMPT;
+
+    // RAG 检索：用场景描述查询知识库，注入最相关的 3 段上下文
+    // NOTE: 静默降级 —— 知识库为空或检索失败时 ragContext 为空字符串，不影响主流程
+    const ragDocs = await retrieveRelevantDocs(scene);
+    const ragContext = buildRagContext(ragDocs);
+    if (ragDocs.length > 0) {
+      console.log(`[AirSense] RAG 命中 ${ragDocs.length} 条文档，相似度: ${ragDocs.map(d => (d.similarity * 100).toFixed(1) + "%").join(", ")}`);
+    }
+
+    // 将 RAG 上下文追加到 system prompt 尾部
+    const systemPrompt = baseSystemPrompt + ragContext;
 
     // 构造用户消息
     const userMessage = buildUserPrompt(scene, mode);

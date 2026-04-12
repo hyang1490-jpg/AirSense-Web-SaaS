@@ -95,6 +95,22 @@ export async function POST(request: Request) {
       );
     }
 
+    // 分析成功后异步写入历史记录 — 静默降级，不阻断响应
+    supabase
+      .from("analysis_history")
+      .insert({
+        user_id: user.id,
+        scene: scene.trim(),
+        mode,
+        result: analysisResult,
+        rag_hits: ragDocs.length,
+      })
+      .then(({ error: dbError }) => {
+        if (dbError) {
+          console.warn("[AirSense] 写入分析历史失败:", dbError.message);
+        }
+      });
+
     // 包装响应 — 统一格式
     const response = {
       mode,

@@ -26,11 +26,11 @@ src/
 │   │   ├── page.tsx          # 核心分析控制台
 │   │   ├── layout.tsx        # 侧边导航布局
 │   │   ├── analyze/page.tsx  # 高级分析（占位）
-│   │   ├── reports/page.tsx  # 历史报告（占位）
+│   │   ├── reports/page.tsx  # 历史报告（已接真实数据）
 │   │   ├── billing/page.tsx  # 订阅管理（占位）
 │   │   └── settings/page.tsx # 设置（占位）
 │   └── api/
-│       ├── analyze/route.ts      # AI分析接口
+│       ├── analyze/route.ts      # AI分析接口（含历史写入）
 │       ├── checkout-sessions/    # Stripe支付
 │       └── webhook/stripe/       # Stripe Webhook
 ├── lib/
@@ -38,6 +38,8 @@ src/
 │   ├── prompts.ts        # 双模式System Prompt
 │   ├── stripe.ts         # Stripe客户端
 │   └── supabase/         # 三端Supabase客户端
+supabase/
+└── analysis_history.sql  # 建表 + RLS + 索引（已执行）
 ```
 
 ## 当前状态
@@ -47,7 +49,7 @@ MVP展示品阶段，用于教授评审和求职面试portfolio展示。
 1. 侧边栏接Supabase真实用户数据（替换硬编码邮箱和订阅等级）
 2. Gemini返回JSON容错清洗（strip markdown代码块）
 3. 完善README（架构图、截图、部署说明）
-4. 分析历史持久化（新建analysis_history表）
+4. ~~分析历史持久化（新建analysis_history表）~~ ✓ DONE — analysis_history 表已建，API 异步写入，reports 页展示真实数据
 5. 付费墙服务端化（推向市场时再做）
 
 ## 开发约定

@@ -17,11 +17,9 @@ AirSense 的核心创新是**双模式**设计——同一个职场场景，两�
 
 ## 截图
 
-> **[TODO: 替换为实际截图]**
-
 | 落地页 | 分析控制台（和谐模式） | 分析控制台（觉醒模式） |
 |--------|----------------------|----------------------|
-| `docs/screenshots/landing.png` | `docs/screenshots/harmony.png` | `docs/screenshots/awakening.png` |
+| ![landing](docs/screenshots/landing.png) | ![harmony](docs/screenshots/harmony.png) | ![awakening](docs/screenshots/awakening.png) |
 
 ---
 
@@ -224,9 +222,9 @@ Pro   — 觉醒模式（六维雷达 + 博弈论分析）
 - [x] Stripe 支付集成（Checkout + Webhook）
 - [x] 觉醒模式六维雷达图可视化
 - [ ] 侧边栏接入真实用户数据（替换硬编码）
-- [ ] 分析历史持久化（`analysis_history` 表）
+- [x] 分析历史持久化（`analysis_history` 表）
 - [ ] 付费墙服务端化（mode 鉴权推向生产）
-- [ ] 完善 README 截图
+- [x] 完善 README 截图
 
 ---
 

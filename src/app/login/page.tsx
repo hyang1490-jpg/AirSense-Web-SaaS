@@ -42,8 +42,8 @@ export default function LoginPage() {
         email,
         password,
         options: {
-          // NOTE: 指定确认邮件回调 URL，避免 OTP expired
-          emailRedirectTo: `${window.location.origin}/dashboard`,
+          // NOTE: 指定确认邮件回调 URL，用 NEXT_PUBLIC_SITE_URL 确保线上环境正确
+          emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
         },
       });
       if (error) {
